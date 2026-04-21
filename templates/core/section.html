@@ -1,0 +1,150 @@
+{% extends 'base.html' %}
+{% block title %}{{ section_title }}{% endblock %}
+{% block content %}
+<h1>{{ section_title }}</h1>
+
+{% if object %}
+    {% if object.content %}<div>{{ object.content|safe }}</div>{% endif %}
+
+    {% if section_title == 'Основные сведения' %}
+        <table>
+            <tr><th>Полное наименование</th><td>{{ object.full_name }}</td></tr>
+            {% if object.short_name %}<tr><th>Сокращённое</th><td>{{ object.short_name }}</td></tr>{% endif %}
+            <tr><th>Дата создания</th><td>{{ object.creation_date|date:"d.m.Y" }}</td></tr>
+            <tr><th>Учредитель</th><td>{{ object.founder }}</td></tr>
+            <tr><th>Адрес</th><td>{{ object.address }}</td></tr>
+            <tr><th>Режим работы</th><td>{{ object.work_schedule }}</td></tr>
+            <tr><th>Телефон</th><td>{{ object.phone }}</td></tr>
+            <tr><th>Email</th><td>{{ object.email }}</td></tr>
+        </table>
+
+    {% elif section_title == 'Образование' %}
+        <h2>Реализуемые программы</h2>
+        {{ object.programs|safe }}
+        <h2>Учебные планы</h2>
+        {{ object.plans|safe }}
+        <h2>Календарный учебный график</h2>
+        {{ object.calendar|safe }}
+        <h2>Численность обучающихся</h2>
+        <p>{{ object.students_count }} человек</p>
+        <h2>Языки обучения</h2>
+        <p>{{ object.languages }}</p>
+
+        <h2>Категории обучения и цены</h2>
+        {% for cat in training_categories %}
+            <h3>{{ cat.name }}</h3>
+            {% if cat.description %}<p>{{ cat.description }}</p>{% endif %}
+            <h4>Тарифы:</h4>
+            <ul>
+                {% for price in cat.price_set.all %}
+                    {% if price.is_active %}
+                        <li>
+                            <strong>{{ price.name }}</strong> – {{ price.price }} ₽<br>
+                            {% if price.description %}{{ price.description }}{% endif %}
+                        </li>
+                    {% endif %}
+                {% empty %}
+                    <li>Цены не указаны</li>
+                {% endfor %}
+            </ul>
+        {% empty %}
+            <p>Категории обучения пока не добавлены.</p>
+        {% endfor %}
+
+    {% elif section_title == 'Руководство и инструкторы' %}
+        <table>
+            <tr><th>ФИО</th><th>Должность</th><th>Квалификация</th><th>Контакты</th></tr>
+            {% for m in staff_members %}
+                <tr>
+                    <td>{{ m.full_name }}</td>
+                    <td>{{ m.get_position_display }}</td>
+                    <td>{{ m.qualification }}</td>
+                    <td>{{ m.contact_info }}</td>
+                </tr>
+            {% endfor %}
+        </table>
+
+    {% elif section_title == 'Структура и органы управления' %}
+        {{ object.structure_text|safe }}
+        <h2>Структурные подразделения</h2>
+        {{ object.divisions|safe }}
+
+    {% elif section_title == 'Образовательные стандарты' %}
+        {{ object.fgos_list|safe }}
+
+    {% elif section_title == 'Контакты' %}
+        <table>
+            <tr><th>Адрес</th><td>{{ object.address }}</td></tr>
+            <tr><th>Телефон</th><td>{{ object.phone }}</td></tr>
+            <tr><th>Email</th><td><a href="mailto:{{ object.email }}">{{ object.email }}</a></td></tr>
+            <tr><th>Режим работы</th><td>{{ object.work_schedule }}</td></tr>
+        </table>
+        {% if object.additional_info %}
+            <h2>Дополнительная информация</h2>
+            {{ object.additional_info|safe }}
+        {% endif %}
+    {% endif %}
+
+{% elif categories and section_title == 'Документы' %}
+    {% for cat in categories %}
+        <h2>{{ cat.name }}</h2>
+        <ul>
+            {% for doc in cat.document_set.all %}
+                {% if doc.is_active %}
+                    <li><a href="{{ doc.file.url }}">{{ doc.title }}</a> ({{ doc.uploaded_at|date:"d.m.Y" }})</li>
+                {% endif %}
+            {% endfor %}
+        </ul>
+    {% endfor %}
+
+{% elif training_categories and section_title == 'Категории обучения' %}
+    {% for cat in training_categories %}
+        <h2>{{ cat.name }}</h2>
+        {% if cat.description %}<p>{{ cat.description }}</p>{% endif %}
+        <h4>Тарифы:</h4>
+        <ul>
+            {% for price in cat.price_set.all %}
+                {% if price.is_active %}
+                    <li>
+                        <strong>{{ price.name }}</strong> – {{ price.price }} ₽<br>
+                        {% if price.description %}{{ price.description }}{% endif %}
+                    </li>
+                {% endif %}
+            {% empty %}
+                <li>Цены не указаны</li>
+            {% endfor %}
+        </ul>
+    {% empty %}
+        <p>Категории обучения пока не добавлены.</p>
+    {% endfor %}
+
+{% elif prices and section_title == 'Стоимость обучения' %}
+    <table>
+        <tr><th>Категория</th><th>Тариф</th><th>Стоимость</th><th>Описание</th></tr>
+        {% for price in prices %}
+            <tr>
+                <td>{{ price.category.name }}</td>
+                <td>{{ price.name }}</td>
+                <td>{{ price.price }} ₽</td>
+                <td>{{ price.description }}</td>
+            </tr>
+        {% endfor %}
+    </table>
+
+{% elif staff_members and section_title == 'Руководство и инструкторы' %}
+    <table>
+        <tr><th>ФИО</th><th>Должность</th><th>Квалификация</th><th>Контакты</th></tr>
+        {% for m in staff_members %}
+            <tr>
+                <td>{{ m.full_name }}</td>
+                <td>{{ m.get_position_display }}</td>
+                <td>{{ m.qualification }}</td>
+                <td>{{ m.contact_info }}</td>
+            </tr>
+        {% endfor %}
+    </table>
+
+{% else %}
+    <p>Информация временно отсутствует.</p>
+{% endif %}
+{% endblock %}

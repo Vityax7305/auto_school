@@ -1,0 +1,102 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}{% if site_info %}{{ site_info.short_name|default:site_info.full_name }}{% else %}Автошкола{% endif %}{% endblock %}</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="vision-panel">
+        <div class="container">
+            <a href="#">Версия для слабовидящих</a>
+            <a href="/admin/">Вход</a>
+        </div>
+    </div>
+
+    <header class="header">
+        <div class="container header-top">
+            <div class="logo-area">
+                <img src="{% static 'img/gerb.png' %}" alt="Логотип" class="gerb" onerror="this.style.display='none'">
+                <div class="site-title">
+                    <h1>{% if site_info %}{{ site_info.full_name }}{% else %}Автошкола{% endif %}</h1>
+                    <p>{% if site_info %}{{ site_info.address }}{% else %}Адрес автошколы{% endif %}</p>
+                </div>
+            </div>
+            <div class="header-contacts">
+                {% if site_info %}
+                    <div>📞 {{ site_info.phone }}</div>
+                    <div>✉️ <a href="mailto:{{ site_info.email }}">{{ site_info.email }}</a></div>
+                    <div>📍 {{ site_info.address }}</div>
+                {% else %}
+                    <div>📞 Телефон не указан</div>
+                    <div>✉️ Email не указан</div>
+                    <div>📍 Адрес не указан</div>
+                {% endif %}
+            </div>
+        </div>
+    </header>
+
+    <nav class="main-nav">
+        <div class="container">
+            <ul>
+                <li><a href="{% url 'home' %}">Главная</a></li>
+                <li class="dropdown">
+                    <a href="#">Сведения об образовательной организации</a>
+                    <div class="dropdown-content">
+                        <a href="{% url 'section' 'basic' %}">Основные сведения</a>
+                        <a href="{% url 'section' 'structure' %}">Структура и органы управления</a>
+                        <a href="{% url 'section' 'documents' %}">Документы</a>
+                        <a href="{% url 'section' 'education' %}">Образование</a>
+                        <a href="{% url 'section' 'standards' %}">Образовательные стандарты</a>
+                        <a href="{% url 'section' 'staff' %}">Руководство и инструкторы</a>
+                        <a href="{% url 'section' 'material' %}">Материально-техническое обеспечение</a>
+                        <a href="{% url 'section' 'scholarships' %}">Стипендии и меры поддержки</a>
+                        <a href="{% url 'section' 'paid' %}">Платные услуги</a>
+                        <a href="{% url 'section' 'financial' %}">Финансово-хозяйственная деятельность</a>
+                        <a href="{% url 'section' 'vacancies' %}">Вакантные места</a>
+                        <a href="{% url 'section' 'accessible' %}">Доступная среда</a>
+                        <a href="{% url 'section' 'international' %}">Международное сотрудничество</a>
+                    </div>
+                </li>
+                <li><a href="{% url 'section' 'categories' %}">Категории</a></li>
+                <li><a href="{% url 'section' 'prices' %}">Цены</a></li>
+                <li><a href="{% url 'section' 'basic' %}#contacts">Контакты</a></li>  
+            </ul>
+        </div>
+    </nav>
+
+    <div class="breadcrumbs">
+        <div class="container">
+            <a href="{% url 'home' %}">Главная</a> {% if section_title %} / {{ section_title }}{% endif %}
+        </div>
+    </div>
+
+    <main class="container main-content">
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="footer">
+        <div class="container">
+            <div>
+                <h4>{% if site_info %}{{ site_info.short_name|default:site_info.full_name }}{% else %}Автошкола{% endif %}</h4>
+                <p>© {% now "Y" %} Все права защищены</p>
+            </div>
+            <div>
+                <h4>Контакты</h4>
+                {% if site_info %}
+                    <p>{{ site_info.address }}</p>
+                    <p>Тел: {{ site_info.phone }}</p>
+                    <p>Email: <a href="mailto:{{ site_info.email }}">{{ site_info.email }}</a></p>
+                {% endif %}
+            </div>
+            <div>
+                <h4>Учредитель</h4>
+                {% if site_info %}<p>{{ site_info.founder }}</p>{% endif %}
+            </div>
+        </div>
+    </footer>
+</body>
+</html>
